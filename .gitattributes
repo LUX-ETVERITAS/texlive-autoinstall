@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.tex text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.pdf binary
+
+# Do not include repository-only material in `git archive`
+.github/ export-ignore
+tests/ export-ignore
+scripts/ export-ignore
+docs/ export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

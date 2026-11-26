@@ -1,0 +1,322 @@
+% complex-example.tex
+%
+% 一个用于测试 TeX Live 自动安装缺失包 / 字体的综合示例。
+%
+% 推荐用 XeLaTeX 编译（中文和 fontawesome5 更稳定）：
+%   xelatex complex-example.tex
+%
+% 用 texlive-autoinstall 测试自动装包：
+%   python texlive-autoinstall.py -c xelatex --texlive_bin "C:\texlive\2026\bin\windows" complex-example.tex
+%
+% 这个文档故意使用了比较多“基础安装不一定带”的包：
+%   ctex, pgfplots, tcolorbox, fontawesome5, siunitx,
+%   booktabs, tabularx, multirow, makecell, listings, cleveref ...
+% 如果 TeX 环境很精简，第一次编译应该能看到缺失包提示。
+
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+
+% ---------- 页面与字体 ----------
+\usepackage{geometry}
+\geometry{left=2.2cm,right=2.2cm,top=2.5cm,bottom=2.5cm}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{siunitx}
+\sisetup{detect-all}
+\usepackage{fontawesome5}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+% ---------- 代码样式 ----------
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!40!black},
+  stringstyle=\color{orange!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b
+}
+
+% ---------- 页眉页脚 ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 复杂 LaTeX 示例}
+\fancyhead[R]{\small \thepage/\pageref{LastPage}}
+\fancyfoot[C]{\small \faIcon{file-pdf}~用 Xe\LaTeX{} 编译}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- 提示框 ----------
+\newtcolorbox{important}[1][]{
+  colback=red!5!white,
+  colframe=red!60!black,
+  fonttitle=\bfseries,
+  title=#1,
+  breakable
+}
+
+\title{\textbf{一个比较复杂的 \LaTeX{} 示例}\\[0.3em]
+       \large 数学、表格、图形、代码、中文与自动装包测试}
+\author{TeX Live 自动装包测试}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+本文档是一个综合性的 \LaTeX{} 示例，包含中文排版、数学公式、表格、
+TikZ 图形、PGFPlots 曲线、代码清单、提示框、超链接和参考文献。
+它的目的不是展示排版艺术，而是故意使用较多宏包，用来测试
+\texttt{texlive-autoinstall} 或其它“缺包自动安装”流程是否工作正常。
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+\section{引言}
+
+\LaTeX{} 的强大来自宏包生态，但宏包缺失也是新手最常见的问题。
+一个典型错误是：
+
+\begin{important}[常见错误]
+\texttt{! LaTeX Error: File `pgfplots.sty' not found.}
+\end{important}
+
+如果使用 TeX Live，可以用 \texttt{tlmgr search --file pgfplots.sty}
+找到包名，再执行 \texttt{tlmgr install pgfplots}。本文档会涉及
+\cref{sec:math,sec:table,sec:figure,sec:code} 中的多个宏包。
+
+\section{数学公式}\label{sec:math}
+
+先看一个带编号的方程组：
+\begin{align}
+  \label{eq:system}
+  \begin{cases}
+    x + 2y - z &= 3, \\
+    2x - y + 3z &= 7, \\
+    -x + y + 2z &= 4.
+  \end{cases}
+\end{align}
+
+令
+\begin{equation}
+  A = \begin{pmatrix}
+    1 & 2 & -1\\
+    2 & -1 & 3\\
+    -1 & 1 & 2
+  \end{pmatrix},
+  \qquad
+  \mathbf{b} = \begin{pmatrix}3\\7\\4\end{pmatrix},
+\end{equation}
+则 \cref{eq:system} 可以写成 \(A\mathbf{x}=\mathbf{b}\)。
+它的解为
+\begin{equation}
+  \mathbf{x} = A^{-1}\mathbf{b}
+  = \frac{1}{12}\begin{pmatrix}5\\11\\12\end{pmatrix}.
+\end{equation}
+
+再来看一个优化问题：
+\begin{equation}
+  \min_{\mathbf{x}\in\mathbb{R}^n}\;
+  f(\mathbf{x}) = \frac{1}{2}\|\mathbf{x}\|_2^2
+  \quad\text{s.t.}\quad
+  \mathbf{1}^{\mathsf T}\mathbf{x}=1.
+\end{equation}
+使用拉格朗日乘子法可得
+\begin{equation}
+  \mathcal{L}(\mathbf{x},\lambda)
+  = \frac12\|\mathbf{x}\|_2^2 + \lambda(1-\mathbf{1}^{\mathsf T}\mathbf{x}),
+  \qquad
+  \nabla_{\mathbf{x}}\mathcal{L}
+  = \mathbf{x}-\lambda\mathbf{1}=0.
+\end{equation}
+
+\section{表格与单位}\label{sec:table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{实验数据示例（使用 \texttt{booktabs}、\texttt{tabularx} 和 \texttt{siunitx}）}
+  \label{tab:data}
+  \begin{tabularx}{\linewidth}{@{}l S[table-format=2.2] l X@{}}
+    \toprule
+    项目 & {测量值} & 单位 & 说明 \\
+    \midrule
+    长度 & 12.50 & \si{\centi\meter} & 使用游标卡尺测量 \\
+    质量 & 3.75  & \si{\kilo\gram}  & 三次测量平均值 \\
+    时间 & 0.84  & \si{\second}     & 光电门计时 \\
+    温度 & 23.40 & \si{\celsius}    & 室温，湿度 45\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{一个使用 \texttt{multirow} 和 \texttt{makecell} 的对比表}
+  \label{tab:compare}
+  \begin{tabular}{@{}llc@{}}
+    \toprule
+    \multirow{2}{*}{方法} & \multirow{2}{*}{\makecell[l]{适用\\场景}} & 结果 \\
+    \cmidrule(l){3-3}
+     & & 成功率 \\
+    \midrule
+    方法 A & 小规模数据 & 92.5\% \\
+    方法 B & 中等规模数据 & 88.1\% \\
+    方法 C & 大规模数据 & 95.7\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+从 \cref{tab:data,tab:compare} 可以看到，\SI{12.5}{\centi\meter} 的长度
+和 \num{3.75} 的质量都只是演示数据。
+
+\section{图形：TikZ 与 PGFPlots}\label{sec:figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      node distance=1.6cm and 1.4cm,
+      >=Stealth,
+      box/.style={
+        draw,
+        rounded corners,
+        fill=blue!8,
+        minimum width=3.2cm,
+        minimum height=1.1cm,
+        align=center
+      },
+      arrow/.style={->, thick, draw=orange!80!black}
+    ]
+    \node[box] (source) {源文件\\\texttt{document.tex}};
+    \node[box, right=of source] (compile) {编译引擎\\XeLaTeX};
+    \node[box, right=of compile] (pdf) {输出\\\texttt{document.pdf}};
+    \node[box, below=of compile] (tlmgr) {宏包管理\\\texttt{tlmgr}};
+
+    \draw[arrow] (source) -- node[above]{\small 读取} (compile);
+    \draw[arrow] (compile) -- node[above]{\small 生成} (pdf);
+    \draw[arrow, dashed] (compile) -- node[right]{\small 缺失宏包} (tlmgr);
+    \draw[arrow, dashed] (tlmgr.west) -| node[below left]{\small 安装} (source.south);
+  \end{tikzpicture}
+  \caption{一个简单的编译与宏包安装流程示意图}
+  \label{fig:flow}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.82\linewidth,
+        height=6.2cm,
+        grid=major,
+        xlabel={\(x\)},
+        ylabel={\(f(x)\)},
+        domain=-2*pi:2*pi,
+        samples=120,
+        legend pos=north west,
+        legend cell align={left}
+      ]
+      \addplot[blue, thick] {sin(deg(x))};
+      \addplot[red, dashed, thick] {cos(deg(x))};
+      \addplot[green!50!black, dotted, thick] {0.5*sin(deg(2*x))};
+      \legend{\(\sin x\), \(\cos x\), \(0.5\sin(2x)\)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{使用 PGFPlots 绘制的三角函数曲线}
+  \label{fig:plot}
+\end{figure}
+
+\Cref{fig:flow,fig:plot} 分别展示了流程图和函数图像。
+
+\section{代码清单}\label{sec:code}
+
+下面是一段 Python 代码，用 \texttt{listings} 排版：
+
+\begin{lstlisting}[style=pythonstyle, caption={计算矩阵逆的示例代码}, label={lst:inverse}]
+import numpy as np
+
+def solve_linear_system(A, b):
+    """Solve A x = b and return x."""
+    A = np.asarray(A, dtype=float)
+    b = np.asarray(b, dtype=float)
+    if A.shape[0] != A.shape[1]:
+        raise ValueError("A must be square")
+    return np.linalg.solve(A, b)
+
+A = [[1, 2, -1],
+     [2, -1, 3],
+     [-1, 1, 2]]
+b = [3, 7, 4]
+print(solve_linear_system(A, b))
+\end{lstlisting}
+
+\ref{lst:inverse} 中的代码只用于演示，不保证数值稳定性。
+
+\section{列表、图标与超链接}
+
+\begin{itemize}[leftmargin=2em, itemsep=0.3em]
+  \item \faCheckCircle\ 已完成：中文排版；
+  \item \faExclamationTriangle\ 需要注意：系统级 TeX Live 安装宏包可能需要管理员权限；
+  \item \faCogs\ 可配置：\texttt{--texlive\_bin} 指定 TeX Live 的 bin 目录；
+  \item \faGlobe\ 参考：\url{https://www.tug.org/texlive/}。
+\end{itemize}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=2.2em]
+  \item 先用 XeLaTeX 编译一次；
+  \item 如果缺少宏包，用 \texttt{tlmgr} 安装；
+  \item 再编译一次，直到不再出现 \texttt{File ... not found}。
+\end{enumerate}
+
+\section{结论}
+
+这个示例覆盖了较常见的排版需求，也故意引入了多个“非基础”宏包。
+如果编译成功，说明当前 TeX 环境比较完整；如果失败，错误信息通常会
+直接告诉你缺少哪个 \texttt{.sty}、\texttt{.tfm} 或字体文件。
+
+\begin{thebibliography}{9}
+  \bibitem{lamport1994}
+  Leslie Lamport.
+  \emph{\LaTeX: A Document Preparation System}.
+  Addison-Wesley, 2nd edition, 1994.
+
+  \bibitem{tug2026}
+  TeX Users Group.
+  \emph{TeX Live Guide}.
+  \url{https://www.tug.org/texlive/}, 2026.
+
+  \bibitem{pgfplots}
+  Christian Feuersänger.
+  \emph{PGFPlots Manual}.
+  \url{https://ctan.org/pkg/pgfplots}.
+\end{thebibliography}
+
+\section*{致谢}
+感谢 \textbf{TeX Live}、\textbf{CTAN} 以及所有开源宏包作者。
+
+\end{document}
